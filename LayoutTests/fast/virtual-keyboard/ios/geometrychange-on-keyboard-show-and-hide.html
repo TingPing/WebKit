@@ -1,0 +1,70 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+</head>
+<body>
+<input id="input">
+<script>
+jsTestIsAsync = true;
+
+description("Tests that navigator.virtualKeyboard fires geometrychange and updates boundingRect when the software keyboard is shown and hidden.");
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+addEventListener("load", async () => {
+    const input = document.getElementById("input");
+
+    debug("Initial state");
+    initialRect = navigator.virtualKeyboard.boundingRect;
+    shouldBe("initialRect.x", "0");
+    shouldBe("initialRect.y", "0");
+    shouldBe("initialRect.width", "0");
+    shouldBe("initialRect.height", "0");
+    shouldBe("navigator.virtualKeyboard.boundingRect", "initialRect");
+
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    debug("");
+    debug("Showing the keyboard");
+    let geometryChange = nextGeometryChange();
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    event = await geometryChange;
+    shouldBeEqualToString("event.type", "geometrychange");
+    shouldBeEqualToString("event.constructor.name", "Event");
+    shouldBeFalse("event.bubbles");
+    shouldBeFalse("event.cancelable");
+
+    shownRect = navigator.virtualKeyboard.boundingRect;
+    keyboardInWebView = await UIHelper.inputViewBoundsInWebView();
+    shouldBeFalse("shownRect === initialRect");
+    shouldBe("navigator.virtualKeyboard.boundingRect", "shownRect");
+    shouldBe("initialRect.height", "0");
+    shouldBe("shownRect.x", "0");
+    shouldBe("shownRect.y", "keyboardInWebView.top");
+    shouldBe("shownRect.width", "document.documentElement.clientWidth");
+    shouldBeTrue("shownRect.height > 0");
+    shouldBe("shownRect.bottom", "Math.min(keyboardInWebView.top + keyboardInWebView.height, document.documentElement.clientHeight)");
+
+    debug("");
+    debug("Hiding the keyboard");
+    geometryChange = nextGeometryChange();
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    await geometryChange;
+    hiddenRect = navigator.virtualKeyboard.boundingRect;
+    shouldBe("hiddenRect.x", "0");
+    shouldBe("hiddenRect.y", "0");
+    shouldBe("hiddenRect.width", "0");
+    shouldBe("hiddenRect.height", "0");
+
+    finishJSTest();
+});
+</script>
+</body>
+</html>

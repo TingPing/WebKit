@@ -1,0 +1,53 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+</head>
+<body>
+<input id="input">
+<script>
+jsTestIsAsync = true;
+
+description("Tests that script writing to navigator.virtualKeyboard.boundingRect does not prevent geometrychange from firing or boundingRect from updating.");
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+addEventListener("load", async () => {
+    const input = document.getElementById("input");
+    navigator.virtualKeyboard.overlaysContent = true;
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    let geometryChange = nextGeometryChange();
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    await geometryChange;
+    shownRect = navigator.virtualKeyboard.boundingRect;
+    shouldBeTrue("shownRect.height > 0");
+
+    debug("");
+    debug("Making the shown rect look like the keyboard is hidden");
+    shownRect.x = 0;
+    shownRect.y = 0;
+    shownRect.width = 0;
+    shownRect.height = 0;
+
+    debug("");
+    debug("Hiding the keyboard");
+    geometryChange = nextGeometryChange();
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    await geometryChange;
+    testPassed("geometrychange fired");
+    hiddenRect = navigator.virtualKeyboard.boundingRect;
+    shouldBeFalse("hiddenRect === shownRect");
+    shouldBe("hiddenRect.height", "0");
+
+    finishJSTest();
+});
+</script>
+</body>
+</html>

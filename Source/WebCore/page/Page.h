@@ -735,6 +735,10 @@ public:
     const ViewportSegments& viewportSegments() const LIFETIME_BOUND { return m_viewportSegments; }
     WEBCORE_EXPORT void setViewportSegments(const ViewportSegments&);
 
+    // The part of the main frame's viewport covered by the virtual keyboard, in view coordinates.
+    const FloatRect& virtualKeyboardBoundingRect() const LIFETIME_BOUND { return m_virtualKeyboardBoundingRect; }
+    WEBCORE_EXPORT void setVirtualKeyboardBoundingRect(const FloatRect&);
+
 #if PLATFORM(IOS_FAMILY)
     bool enclosedInScrollableAncestorView() const { return m_enclosedInScrollableAncestorView; }
     void setEnclosedInScrollableAncestorView(bool f) { m_enclosedInScrollableAncestorView = f; }
@@ -1680,6 +1684,7 @@ private:
     FloatBoxExtent m_contentInsets;
     FloatBoxExtent m_unobscuredSafeAreaInsets;
     ViewportSegments m_viewportSegments;
+    FloatRect m_virtualKeyboardBoundingRect;
     FloatBoxExtent m_fullscreenInsets;
     Seconds m_fullscreenAutoHideDuration { 0_s };
 

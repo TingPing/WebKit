@@ -2336,6 +2336,7 @@ public:
     NODELETE WebCore::FloatSize viewportSizeForCSSViewportUnits() const;
 
     void setViewportSegments(const WebCore::ViewportSegments&);
+    void setVirtualKeyboardBoundingRect(const WebCore::FloatRect&);
 
     void didReceiveAuthenticationChallengeProxy(Ref<AuthenticationChallengeProxy>&&, NegotiatedLegacyTLS);
     bool canShowLocalNetworkAccessPrompt(const WebCore::ClientOrigin&) const;

@@ -377,6 +377,7 @@ public:
     std::optional<WebCore::FloatRect> viewExposedRect;
     std::optional<WebCore::FloatSize> viewportSizeForCSSViewportUnits;
     WebCore::ViewportSegments viewportSegments;
+    WebCore::FloatRect virtualKeyboardBoundingRect;
     VisibleWebPageToken visiblePageToken;
     WebCore::IntRect visibleScrollerThumbRect;
     WindowKind windowKind { WindowKind::Unparented };

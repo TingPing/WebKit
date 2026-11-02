@@ -1198,6 +1198,7 @@ WebPage::WebPage(PageIdentifier pageID, WebPageCreationParameters&& parameters)
     setAutoSizingShouldExpandToViewHeight(parameters.autoSizingShouldExpandToViewHeight);
     setViewportSizeForCSSViewportUnits(parameters.viewportSizeForCSSViewportUnits);
     setViewportSegments(parameters.viewportSegments);
+    setVirtualKeyboardBoundingRect(parameters.virtualKeyboardBoundingRect);
 
     setScrollPinningBehavior(parameters.scrollPinningBehavior);
     if (parameters.scrollbarOverlayStyle)
@@ -8874,6 +8875,12 @@ void WebPage::setViewportSegments(const WebCore::ViewportSegments& segments)
 {
     if (RefPtr page = corePage())
         page->setViewportSegments(segments);
+}
+
+void WebPage::setVirtualKeyboardBoundingRect(const WebCore::FloatRect& rect)
+{
+    if (RefPtr page = corePage())
+        page->setVirtualKeyboardBoundingRect(rect);
 }
 
 bool WebPage::isIOSurfaceLosslessCompressionEnabled() const

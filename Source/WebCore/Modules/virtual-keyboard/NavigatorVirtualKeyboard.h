@@ -41,6 +41,7 @@ public:
     }
 
     static Ref<VirtualKeyboard> virtualKeyboard(Navigator&);
+    static RefPtr<VirtualKeyboard> virtualKeyboardIfExists(Navigator&);
     Ref<VirtualKeyboard> virtualKeyboard();
 
 private:

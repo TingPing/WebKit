@@ -1783,6 +1783,7 @@ public:
     std::optional<WebCore::FloatSize> viewportSizeForCSSViewportUnits() const { return m_viewportSizeForCSSViewportUnits; }
 
     void setViewportSegments(const WebCore::ViewportSegments&);
+    void setVirtualKeyboardBoundingRect(const WebCore::FloatRect&);
 
     bool canShowMIMEType(const String& MIMEType) const;
     bool canShowResponse(const WebCore::ResourceResponse&) const;

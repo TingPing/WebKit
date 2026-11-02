@@ -193,6 +193,7 @@ struct WebPageCreationParameters {
     bool autoSizingShouldExpandToViewHeight { false };
     std::optional<WebCore::FloatSize> viewportSizeForCSSViewportUnits { };
     WebCore::ViewportSegments viewportSegments { };
+    WebCore::FloatRect virtualKeyboardBoundingRect { };
     
     WebCore::ScrollPinningBehavior scrollPinningBehavior { WebCore::ScrollPinningBehavior::DoNotPin };
 

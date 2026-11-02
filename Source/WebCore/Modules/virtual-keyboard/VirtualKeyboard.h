@@ -28,12 +28,14 @@
 #include "ActiveDOMObject.h"
 #include "EventTarget.h"
 #include "EventTargetInterfaces.h"
+#include "FloatRect.h"
 #include <wtf/RefCounted.h>
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
 
 class DOMRect;
+class Document;
 class Navigator;
 
 class VirtualKeyboard final : public RefCounted<VirtualKeyboard>, public ActiveDOMObject, public EventTarget {
@@ -52,8 +54,14 @@ public:
     bool overlaysContent() const { return m_overlaysContent; }
     void setOverlaysContent(bool);
 
+    // Called when the page's virtual keyboard geometry changes.
+    void boundingRectChanged();
+
 private:
     explicit VirtualKeyboard(Navigator&);
+
+    FloatRect currentBoundingRect() const;
+    RefPtr<Document> document() const;
 
     // ActiveDOMObject
     bool virtualHasPendingActivity() const final;
@@ -65,7 +73,9 @@ private:
     void derefEventTarget() final { deref(); }
 
     WeakPtr<Navigator> m_navigator;
-    const Ref<DOMRect> m_boundingRect;
+    // The DOMRect handed out to script is mutable, so change detection uses a separate copy of the last rect.
+    FloatRect m_lastBoundingRect;
+    Ref<DOMRect> m_boundingRect;
     bool m_overlaysContent { false };
 };
 

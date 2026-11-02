@@ -28,8 +28,15 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "DOMRect.h"
+#include "Document.h"
+#include "DocumentPage.h"
+#include "Event.h"
+#include "EventNames.h"
 #include "EventTargetInlines.h"
+#include "FrameDestructionObserverInlines.h"
+#include "LocalFrame.h"
 #include "Navigator.h"
+#include "Page.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -46,7 +53,8 @@ Ref<VirtualKeyboard> VirtualKeyboard::create(Navigator& navigator)
 VirtualKeyboard::VirtualKeyboard(Navigator& navigator)
     : ActiveDOMObject(protect(navigator.scriptExecutionContext()))
     , m_navigator(navigator)
-    , m_boundingRect(DOMRect::create())
+    , m_lastBoundingRect(currentBoundingRect())
+    , m_boundingRect(DOMRect::create(m_lastBoundingRect))
 {
 }
 
@@ -65,6 +73,52 @@ Navigator* VirtualKeyboard::navigator()
 ScriptExecutionContext* VirtualKeyboard::scriptExecutionContext() const
 {
     return ActiveDOMObject::scriptExecutionContext();
+}
+
+RefPtr<Document> VirtualKeyboard::document() const
+{
+    RefPtr navigator = m_navigator.get();
+    return navigator ? navigator->document() : nullptr;
+}
+
+// The intersection of the virtual keyboard and the document's viewport, in client coordinates.
+FloatRect VirtualKeyboard::currentBoundingRect() const
+{
+    RefPtr document = this->document();
+    RefPtr frame = document ? document->frame() : nullptr;
+    // Only the top-level document is informed of the virtual keyboard geometry.
+    if (!frame || !frame->isMainFrame())
+        return { };
+
+    RefPtr page = frame->page();
+    if (!page)
+        return { };
+
+    // The page reports the geometry in view coordinates. Like other UA-provided viewport
+    // geometry (e.g. safe area insets), this ignores pinch zoom, but it must account for page zoom.
+    auto rect = page->virtualKeyboardBoundingRect();
+    if (float zoom = frame->pageZoomFactor(); zoom > 0 && zoom != 1)
+        rect.scale(1 / zoom);
+    return rect;
+}
+
+// https://w3c.github.io/virtual-keyboard/#dom-virtualkeyboard-ongeometrychange
+void VirtualKeyboard::boundingRectChanged()
+{
+    // Most changes are not exposed, for instance while the keyboard does not overlay content.
+    if (currentBoundingRect() == m_lastBoundingRect)
+        return;
+
+    queueTaskKeepingObjectAlive(*this, TaskSource::UserInteraction, [](auto& virtualKeyboard) {
+        auto rect = virtualKeyboard.currentBoundingRect();
+        if (virtualKeyboard.m_lastBoundingRect == rect)
+            return;
+
+        // Replace the rect rather than mutating it, so that rects handed out earlier are not affected.
+        virtualKeyboard.m_lastBoundingRect = rect;
+        virtualKeyboard.m_boundingRect = DOMRect::create(rect);
+        virtualKeyboard.dispatchEvent(Event::create(eventNames().geometrychangeEvent, Event::CanBubble::No, Event::IsCancelable::No));
+    });
 }
 
 // https://w3c.github.io/virtual-keyboard/#dom-virtualkeyboard-boundingrect

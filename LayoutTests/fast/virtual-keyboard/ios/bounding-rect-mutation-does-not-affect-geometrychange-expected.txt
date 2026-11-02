@@ -1,0 +1,17 @@
+Tests that script writing to navigator.virtualKeyboard.boundingRect does not prevent geometrychange from firing or boundingRect from updating.
+
+On success, you will see a series of "PASS" messages, followed by "TEST COMPLETE".
+
+
+PASS shownRect.height > 0 is true
+
+Making the shown rect look like the keyboard is hidden
+
+Hiding the keyboard
+PASS geometrychange fired
+PASS hiddenRect === shownRect is false
+PASS hiddenRect.height is 0
+PASS successfullyParsed is true
+
+TEST COMPLETE
+

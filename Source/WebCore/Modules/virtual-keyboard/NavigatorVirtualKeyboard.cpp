@@ -39,6 +39,12 @@ Ref<VirtualKeyboard> NavigatorVirtualKeyboard::virtualKeyboard(Navigator& naviga
     return NavigatorVirtualKeyboard::from(navigator).virtualKeyboard();
 }
 
+RefPtr<VirtualKeyboard> NavigatorVirtualKeyboard::virtualKeyboardIfExists(Navigator& navigator)
+{
+    auto* supplement = downcast<NavigatorVirtualKeyboard>(Supplement<Navigator>::from(&navigator, supplementName()));
+    return supplement ? supplement->m_virtualKeyboard : nullptr;
+}
+
 Ref<VirtualKeyboard> NavigatorVirtualKeyboard::virtualKeyboard()
 {
     if (!m_virtualKeyboard)

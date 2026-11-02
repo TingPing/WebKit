@@ -1,0 +1,35 @@
+Tests that navigator.virtualKeyboard fires geometrychange and updates boundingRect when the software keyboard is shown and hidden.
+
+On success, you will see a series of "PASS" messages, followed by "TEST COMPLETE".
+
+
+Initial state
+PASS initialRect.x is 0
+PASS initialRect.y is 0
+PASS initialRect.width is 0
+PASS initialRect.height is 0
+PASS navigator.virtualKeyboard.boundingRect is initialRect
+
+Showing the keyboard
+PASS event.type is "geometrychange"
+PASS event.constructor.name is "Event"
+PASS event.bubbles is false
+PASS event.cancelable is false
+PASS shownRect === initialRect is false
+PASS navigator.virtualKeyboard.boundingRect is shownRect
+PASS initialRect.height is 0
+PASS shownRect.x is 0
+PASS shownRect.y is keyboardInWebView.top
+PASS shownRect.width is document.documentElement.clientWidth
+PASS shownRect.height > 0 is true
+PASS shownRect.bottom is Math.min(keyboardInWebView.top + keyboardInWebView.height, document.documentElement.clientHeight)
+
+Hiding the keyboard
+PASS hiddenRect.x is 0
+PASS hiddenRect.y is 0
+PASS hiddenRect.width is 0
+PASS hiddenRect.height is 0
+PASS successfullyParsed is true
+
+TEST COMPLETE
+

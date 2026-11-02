@@ -680,6 +680,7 @@ messages -> WebPage WantsAsyncDispatchMessage {
     SetViewportSizeForCSSViewportUnits(std::optional<WebCore::FloatSize> viewportSize)
 
     SetViewportSegments(struct WebCore::ViewportSegments segments)
+    SetVirtualKeyboardBoundingRect(WebCore::FloatRect rect)
 
 #if PLATFORM(COCOA)
     HandleAlternativeTextUIResult(String result)

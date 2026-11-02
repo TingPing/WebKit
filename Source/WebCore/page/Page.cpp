@@ -142,6 +142,7 @@
 #include "NavigatorDevicePosture.h"
 #include "NavigatorGamepad.h"
 #include "NavigatorMediaSession.h"
+#include "NavigatorVirtualKeyboard.h"
 #include "OpportunisticTaskScheduler.h"
 #include "PageColorSampler.h"
 #include "PageConfiguration.h"
@@ -4818,6 +4819,25 @@ void Page::setViewportSegments(const ViewportSegments& segments)
         if (RefPtr window = document.window())
             protect(window->viewport())->invalidateSegments();
     });
+}
+
+void Page::setVirtualKeyboardBoundingRect(const FloatRect& rect)
+{
+    if (m_virtualKeyboardBoundingRect == rect)
+        return;
+
+    m_virtualKeyboardBoundingRect = rect;
+
+    // The virtual keyboard geometry is only exposed to the top-level document.
+    RefPtr localMainFrame = this->localMainFrame();
+    RefPtr document = localMainFrame ? localMainFrame->document() : nullptr;
+    RefPtr window = document ? document->window() : nullptr;
+    RefPtr navigator = window ? window->optionalNavigator() : nullptr;
+    if (!navigator)
+        return;
+
+    if (RefPtr virtualKeyboard = NavigatorVirtualKeyboard::virtualKeyboardIfExists(*navigator))
+        virtualKeyboard->boundingRectChanged();
 }
 
 void Page::useSystemAppearanceChanged()

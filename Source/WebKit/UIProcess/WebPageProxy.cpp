@@ -18613,6 +18613,7 @@ WebPageCreationParameters WebPageProxy::creationParameters(WebProcessProxy& proc
     parameters.autoSizingShouldExpandToViewHeight = m_autoSizingShouldExpandToViewHeight;
     parameters.viewportSizeForCSSViewportUnits = internals().viewportSizeForCSSViewportUnits;
     parameters.viewportSegments = internals().viewportSegments;
+    parameters.virtualKeyboardBoundingRect = internals().virtualKeyboardBoundingRect;
     parameters.scrollPinningBehavior = internals().scrollPinningBehavior;
     if (m_scrollbarOverlayStyle)
         parameters.scrollbarOverlayStyle = m_scrollbarOverlayStyle.value();
@@ -20583,6 +20584,19 @@ void WebPageProxy::setViewportSegments(const WebCore::ViewportSegments& segments
         return;
 
     send(Messages::WebPage::SetViewportSegments(internals().viewportSegments));
+}
+
+void WebPageProxy::setVirtualKeyboardBoundingRect(const WebCore::FloatRect& rect)
+{
+    if (internals().virtualKeyboardBoundingRect == rect)
+        return;
+
+    internals().virtualKeyboardBoundingRect = rect;
+
+    if (!hasRunningProcess())
+        return;
+
+    send(Messages::WebPage::SetVirtualKeyboardBoundingRect(rect));
 }
 
 #if USE(AUTOMATIC_TEXT_REPLACEMENT)

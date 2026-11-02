@@ -3230,6 +3230,9 @@ static CGFloat liveResizeMinimumWidthDifference()
 
 - (void)_scheduleVisibleContentRectUpdate
 {
+    // Anything that changes the obscured insets, bounds or keyboard frame ends up here; scrolling alone does not move the keyboard rect.
+    [self _updateVirtualKeyboardBoundingRect];
+
     // For visible rect updates not associated with a specific UIScrollView, just consider our own scroller.
     [self _scheduleVisibleContentRectUpdateAfterScrollInView:_scrollView.get()];
 }
@@ -3880,6 +3883,31 @@ static WebCore::IntDegrees activeOrientation(WKWebView *webView)
     }
 
     [self _scheduleVisibleContentRectUpdate];
+}
+
+// The intersection of the docked software keyboard and the web view's unobscured area, relative to
+// the top left corner of that area. This backs navigator.virtualKeyboard.boundingRect.
+- (CGRect)_virtualKeyboardBoundingRect
+{
+    if (CGRectIsEmpty(_inputViewBoundsInWindow) || !self.window)
+        return CGRectZero;
+
+    CGRect viewport = UIEdgeInsetsInsetRect(self.bounds, [self _computedObscuredInset]);
+    CGRect keyboardInView = [self convertRect:_inputViewBoundsInWindow fromView:nil];
+    CGRect intersection = CGRectIntersection(keyboardInView, viewport);
+    if (CGRectIsEmpty(intersection))
+        return CGRectZero;
+
+    return CGRectOffset(intersection, -CGRectGetMinX(viewport), -CGRectGetMinY(viewport));
+}
+
+- (void)_updateVirtualKeyboardBoundingRect
+{
+    RefPtr page = _page;
+    if (!page || !protect(page->preferences())->virtualKeyboardAPIEnabled())
+        return;
+
+    page->setVirtualKeyboardBoundingRect(WebCore::FloatRect { [self _virtualKeyboardBoundingRect] });
 }
 
 - (BOOL)_shouldUpdateKeyboardWithInfo:(NSDictionary *)keyboardInfo
