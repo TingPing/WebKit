@@ -1,0 +1,73 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+<style>
+#target {
+    position: absolute;
+    width: env(keyboard-inset-width, -1px);
+    height: env(keyboard-inset-height, -1px);
+}
+</style>
+</head>
+<body>
+<input id="input">
+<div id="target"></div>
+<script>
+jsTestIsAsync = true;
+
+description("Tests that changing the page zoom while the software keyboard is shown updates navigator.virtualKeyboard.boundingRect and the keyboard-inset-* environment variables, which are in CSS pixels.");
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+function checkEnvironmentVariables()
+{
+    style = getComputedStyle(document.getElementById("target"));
+    shouldBe("style.width", "navigator.virtualKeyboard.boundingRect.width + 'px'");
+    shouldBe("style.height", "navigator.virtualKeyboard.boundingRect.height + 'px'");
+}
+
+addEventListener("load", async () => {
+    const input = document.getElementById("input");
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    let geometryChange = nextGeometryChange();
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    await geometryChange;
+    unzoomedRect = navigator.virtualKeyboard.boundingRect;
+    shouldBeTrue("unzoomedRect.height > 0");
+
+    debug("");
+    debug("Zooming the page to 200%");
+    geometryChange = nextGeometryChange();
+    internals.setPageZoomFactor(2);
+    await geometryChange;
+    zoomedRect = navigator.virtualKeyboard.boundingRect;
+    shouldBe("zoomedRect.x", "unzoomedRect.x / 2");
+    shouldBe("zoomedRect.y", "unzoomedRect.y / 2");
+    shouldBe("zoomedRect.width", "unzoomedRect.width / 2");
+    shouldBe("zoomedRect.height", "unzoomedRect.height / 2");
+    checkEnvironmentVariables();
+
+    debug("");
+    debug("Resetting the page zoom");
+    geometryChange = nextGeometryChange();
+    internals.setPageZoomFactor(1);
+    await geometryChange;
+    resetRect = navigator.virtualKeyboard.boundingRect;
+    shouldBe("resetRect.y", "unzoomedRect.y");
+    shouldBe("resetRect.height", "unzoomedRect.height");
+    checkEnvironmentVariables();
+
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    finishJSTest();
+});
+</script>
+</body>
+</html>

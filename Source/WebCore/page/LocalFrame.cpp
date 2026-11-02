@@ -1142,7 +1142,8 @@ void LocalFrame::setPageAndTextZoomFactors(float pageZoomFactor, float textZoomF
         return;
 
     std::optional<ScrollPosition> scrollPositionAfterZoomed;
-    if (m_pageZoomFactor != pageZoomFactor) {
+    bool pageZoomFactorChanged = m_pageZoomFactor != pageZoomFactor;
+    if (pageZoomFactorChanged) {
         // Compute the scroll position with scale after zooming to stay the same position in the content.
         if (RefPtr view = this->view()) {
             scrollPositionAfterZoomed = view->scrollPosition();
@@ -1151,6 +1152,10 @@ void LocalFrame::setPageAndTextZoomFactors(float pageZoomFactor, float textZoomF
     }
     m_pageZoomFactor = pageZoomFactor;
     m_textZoomFactor = textZoomFactor;
+
+    // Update the virtual keyboard geometry before restyling, since it is exposed in CSS pixels to style through env().
+    if (pageZoomFactorChanged && isMainFrame() && !page->virtualKeyboardBoundingRect().isEmpty())
+        page->virtualKeyboardGeometryInMainDocumentMayHaveChanged();
 
     // The Style::ComputedStyle cached on Document for initial value fallback must be invalidated on
     // text zoom changes to ensure default font sizes are updated appropriately.

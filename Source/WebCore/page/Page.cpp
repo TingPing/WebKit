@@ -4827,7 +4827,11 @@ void Page::setVirtualKeyboardBoundingRect(const FloatRect& rect)
         return;
 
     m_virtualKeyboardBoundingRect = rect;
+    virtualKeyboardGeometryInMainDocumentMayHaveChanged();
+}
 
+void Page::virtualKeyboardGeometryInMainDocumentMayHaveChanged()
+{
     // The virtual keyboard geometry is only exposed to the top-level document.
     RefPtr localMainFrame = this->localMainFrame();
     RefPtr document = localMainFrame ? localMainFrame->document() : nullptr;

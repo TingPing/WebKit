@@ -1,0 +1,24 @@
+Tests that changing the page zoom while the software keyboard is shown updates navigator.virtualKeyboard.boundingRect and the keyboard-inset-* environment variables, which are in CSS pixels.
+
+On success, you will see a series of "PASS" messages, followed by "TEST COMPLETE".
+
+
+PASS unzoomedRect.height > 0 is true
+
+Zooming the page to 200%
+PASS zoomedRect.x is unzoomedRect.x / 2
+PASS zoomedRect.y is unzoomedRect.y / 2
+PASS zoomedRect.width is unzoomedRect.width / 2
+PASS zoomedRect.height is unzoomedRect.height / 2
+PASS style.width is navigator.virtualKeyboard.boundingRect.width + 'px'
+PASS style.height is navigator.virtualKeyboard.boundingRect.height + 'px'
+
+Resetting the page zoom
+PASS resetRect.y is unzoomedRect.y
+PASS resetRect.height is unzoomedRect.height
+PASS style.width is navigator.virtualKeyboard.boundingRect.width + 'px'
+PASS style.height is navigator.virtualKeyboard.boundingRect.height + 'px'
+PASS successfullyParsed is true
+
+TEST COMPLETE
+
