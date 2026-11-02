@@ -2130,6 +2130,7 @@ static WebCore::FloatPoint constrainContentOffset(WebCore::FloatPoint contentOff
     [self _endLiveResize:NO];
 #endif
     [self _updateLastKnownWindowSizeAndOrientation];
+    [self _updateVirtualKeyboardBoundingRect];
 }
 
 #if HAVE(UIKIT_RESIZABLE_WINDOWS)

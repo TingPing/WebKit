@@ -1,0 +1,17 @@
+Tests that changing the web view's safe area insets while the software keyboard is shown updates navigator.virtualKeyboard.boundingRect, which is relative to the unobscured area of the view.
+
+On success, you will see a series of "PASS" messages, followed by "TEST COMPLETE".
+
+
+PASS initialRect.height > 0 is true
+
+Adding a top safe area inset
+PASS insetRect.top is initialRect.top - 50
+PASS insetRect.height is initialRect.height
+
+Removing the safe area inset
+PASS navigator.virtualKeyboard.boundingRect.top is initialRect.top
+PASS successfullyParsed is true
+
+TEST COMPLETE
+

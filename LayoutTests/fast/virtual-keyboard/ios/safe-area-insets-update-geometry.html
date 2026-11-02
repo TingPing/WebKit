@@ -1,0 +1,52 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+</head>
+<body>
+<input id="input">
+<script>
+jsTestIsAsync = true;
+
+description("Tests that changing the web view's safe area insets while the software keyboard is shown updates navigator.virtualKeyboard.boundingRect, which is relative to the unobscured area of the view.");
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+addEventListener("load", async () => {
+    navigator.virtualKeyboard.overlaysContent = true;
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    let geometryChange = nextGeometryChange();
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    await geometryChange;
+    initialRect = navigator.virtualKeyboard.boundingRect;
+    shouldBeTrue("initialRect.height > 0");
+
+    debug("");
+    debug("Adding a top safe area inset");
+    geometryChange = nextGeometryChange();
+    await UIHelper.setSafeAreaInsets(50, 0, 0, 0);
+    await geometryChange;
+    insetRect = navigator.virtualKeyboard.boundingRect;
+    shouldBe("insetRect.top", "initialRect.top - 50");
+    shouldBe("insetRect.height", "initialRect.height");
+
+    debug("");
+    debug("Removing the safe area inset");
+    geometryChange = nextGeometryChange();
+    await UIHelper.setSafeAreaInsets(0, 0, 0, 0);
+    await geometryChange;
+    shouldBe("navigator.virtualKeyboard.boundingRect.top", "initialRect.top");
+
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    finishJSTest();
+});
+</script>
+</body>
+</html>
