@@ -1,0 +1,77 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+<style>
+#target {
+    position: absolute;
+    width: 10px;
+    height: env(keyboard-inset-height, -1px);
+}
+</style>
+</head>
+<body>
+<input id="input">
+<div id="target"></div>
+<script>
+jsTestIsAsync = true;
+
+description("Tests that, like in Chromium, the keyboard geometry is only exposed while the keyboard overlays the content, and that changing navigator.virtualKeyboard.overlaysContent while the keyboard is shown updates it.");
+
+geometryChangeCount = 0;
+navigator.virtualKeyboard.addEventListener("geometrychange", () => geometryChangeCount++);
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+function insetHeight()
+{
+    return getComputedStyle(document.getElementById("target")).height;
+}
+
+addEventListener("load", async () => {
+    const input = document.getElementById("input");
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    debug("Showing the keyboard with overlaysContent = false");
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    await UIHelper.waitForKeyboardToShow();
+    await UIHelper.ensurePresentationUpdate();
+    shouldBe("geometryChangeCount", "0");
+    shouldBe("navigator.virtualKeyboard.boundingRect.height", "0");
+    shouldBeEqualToString("insetHeight()", "0px");
+
+    debug("");
+    debug("Setting overlaysContent = true while the keyboard is shown");
+    let geometryChange = nextGeometryChange();
+    navigator.virtualKeyboard.overlaysContent = true;
+    await geometryChange;
+    shouldBe("geometryChangeCount", "1");
+    shouldBeTrue("navigator.virtualKeyboard.boundingRect.height > 0");
+    shouldBe("insetHeight()", "navigator.virtualKeyboard.boundingRect.height + 'px'");
+
+    debug("");
+    debug("Setting overlaysContent = false while the keyboard is shown");
+    geometryChange = nextGeometryChange();
+    navigator.virtualKeyboard.overlaysContent = false;
+    await geometryChange;
+    shouldBe("geometryChangeCount", "2");
+    shouldBe("navigator.virtualKeyboard.boundingRect.height", "0");
+    shouldBeEqualToString("insetHeight()", "0px");
+
+    debug("");
+    debug("Hiding the keyboard with overlaysContent = false");
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    await UIHelper.ensurePresentationUpdate();
+    shouldBe("geometryChangeCount", "2");
+
+    finishJSTest();
+});
+</script>
+</body>
+</html>

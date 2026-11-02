@@ -1,0 +1,26 @@
+Tests that, like in Chromium, the keyboard geometry is only exposed while the keyboard overlays the content, and that changing navigator.virtualKeyboard.overlaysContent while the keyboard is shown updates it.
+
+On success, you will see a series of "PASS" messages, followed by "TEST COMPLETE".
+
+
+Showing the keyboard with overlaysContent = false
+PASS geometryChangeCount is 0
+PASS navigator.virtualKeyboard.boundingRect.height is 0
+PASS insetHeight() is "0px"
+
+Setting overlaysContent = true while the keyboard is shown
+PASS geometryChangeCount is 1
+PASS navigator.virtualKeyboard.boundingRect.height > 0 is true
+PASS insetHeight() is navigator.virtualKeyboard.boundingRect.height + 'px'
+
+Setting overlaysContent = false while the keyboard is shown
+PASS geometryChangeCount is 2
+PASS navigator.virtualKeyboard.boundingRect.height is 0
+PASS insetHeight() is "0px"
+
+Hiding the keyboard with overlaysContent = false
+PASS geometryChangeCount is 2
+PASS successfullyParsed is true
+
+TEST COMPLETE
+

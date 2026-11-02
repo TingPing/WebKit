@@ -5727,6 +5727,10 @@ void Document::updateViewportArguments()
 #if PLATFORM(IOS_FAMILY)
     updateViewportDefaultConfiguration();
 #endif
+
+    // interactive-widget=overlays-content exposes the virtual keyboard geometry.
+    if (!page->virtualKeyboardBoundingRect().isEmpty())
+        page->virtualKeyboardGeometryInMainDocumentMayHaveChanged();
 }
 
 #if PLATFORM(IOS_FAMILY)

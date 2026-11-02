@@ -1,0 +1,44 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta id="viewport" name="viewport" content="width=device-width, initial-scale=1, interactive-widget=overlays-content">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+</head>
+<body>
+<input id="input">
+<script>
+jsTestIsAsync = true;
+
+description("Tests that, like in Chromium, interactive-widget=overlays-content exposes the keyboard geometry through navigator.virtualKeyboard, without changing navigator.virtualKeyboard.overlaysContent.");
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+addEventListener("load", async () => {
+    const input = document.getElementById("input");
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    debug("Showing the keyboard with interactive-widget=overlays-content");
+    let geometryChange = nextGeometryChange();
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    await geometryChange;
+    shouldBeFalse("navigator.virtualKeyboard.overlaysContent");
+    shouldBeTrue("navigator.virtualKeyboard.boundingRect.height > 0");
+
+    debug("");
+    debug("Removing interactive-widget=overlays-content while the keyboard is shown");
+    geometryChange = nextGeometryChange();
+    document.getElementById("viewport").content = "width=device-width, initial-scale=1";
+    await geometryChange;
+    shouldBe("navigator.virtualKeyboard.boundingRect.height", "0");
+
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    finishJSTest();
+});
+</script>
+</body>
+</html>

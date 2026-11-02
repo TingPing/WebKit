@@ -43,6 +43,8 @@ function checkInsets()
 
 addEventListener("load", async () => {
     const input = document.getElementById("input");
+    // The keyboard geometry is only exposed while the keyboard overlays the content.
+    navigator.virtualKeyboard.overlaysContent = true;
 
     debug("Without a keyboard, the insets are 0px rather than the fallback value");
     checkInsets();

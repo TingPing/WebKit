@@ -10,7 +10,7 @@
 <script>
 jsTestIsAsync = true;
 
-description("Tests that navigator.virtualKeyboard fires geometrychange and updates boundingRect when the software keyboard is shown and hidden.");
+description("Tests that navigator.virtualKeyboard fires geometrychange and updates boundingRect when the software keyboard is shown and hidden while it overlays the content.");
 
 function nextGeometryChange()
 {
@@ -19,6 +19,8 @@ function nextGeometryChange()
 
 addEventListener("load", async () => {
     const input = document.getElementById("input");
+    // The keyboard geometry is only exposed while the keyboard overlays the content.
+    navigator.virtualKeyboard.overlaysContent = true;
 
     debug("Initial state");
     initialRect = navigator.virtualKeyboard.boundingRect;

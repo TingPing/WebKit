@@ -34,6 +34,8 @@ function checkEnvironmentVariables()
 
 addEventListener("load", async () => {
     const input = document.getElementById("input");
+    // The keyboard geometry is only exposed while the keyboard overlays the content.
+    navigator.virtualKeyboard.overlaysContent = true;
     await UIHelper.setHardwareKeyboardAttached(false);
 
     let geometryChange = nextGeometryChange();

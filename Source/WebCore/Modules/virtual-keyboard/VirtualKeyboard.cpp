@@ -37,6 +37,7 @@
 #include "LocalFrame.h"
 #include "Navigator.h"
 #include "Page.h"
+#include "ViewportArguments.h"
 #include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -82,6 +83,25 @@ RefPtr<Document> VirtualKeyboard::document() const
     return navigator ? navigator->document() : nullptr;
 }
 
+static RefPtr<VirtualKeyboard> virtualKeyboardIfExists(const Document& document)
+{
+    RefPtr window = document.window();
+    RefPtr navigator = window ? window->optionalNavigator() : nullptr;
+    return navigator ? NavigatorVirtualKeyboard::virtualKeyboardIfExists(*navigator) : nullptr;
+}
+
+// Like in Chromium, the keyboard geometry is only exposed while the keyboard overlays the content, either because the
+// page set navigator.virtualKeyboard.overlaysContent or because of interactive-widget=overlays-content. Otherwise the
+// UA already resizes the viewport to keep content out from under the keyboard.
+static bool virtualKeyboardOverlaysContent(const Document& topDocument)
+{
+    if (topDocument.viewportArguments().interactiveWidgetValue == InteractiveWidgetValue::OverlaysContent)
+        return true;
+
+    RefPtr virtualKeyboard = virtualKeyboardIfExists(topDocument);
+    return virtualKeyboard && virtualKeyboard->overlaysContent();
+}
+
 FloatRect VirtualKeyboard::currentBoundingRect() const
 {
     RefPtr document = this->document();
@@ -96,7 +116,7 @@ FloatRect VirtualKeyboard::boundingRectForDocument(const Document& document)
         return { };
 
     RefPtr page = frame->page();
-    if (!page)
+    if (!page || !virtualKeyboardOverlaysContent(document))
         return { };
 
     // The page reports the geometry in view coordinates. Like other UA-provided viewport
@@ -151,9 +171,15 @@ void VirtualKeyboard::setOverlaysContent(bool overlaysContent)
 
     m_overlaysContent = overlaysContent;
 
+    RefPtr page = frame->page();
+    if (!page)
+        return;
+
     // When the keyboard overlays content, the viewports are not resized; the UI process learns about it with the next rendering update.
-    if (RefPtr page = frame->page())
-        page->scheduleRenderingUpdate({ });
+    page->scheduleRenderingUpdate({ });
+
+    // The keyboard geometry is only exposed while the keyboard overlays content.
+    page->virtualKeyboardGeometryInMainDocumentMayHaveChanged();
 }
 
 } // namespace WebCore

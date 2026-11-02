@@ -1,4 +1,4 @@
-Tests that navigator.virtualKeyboard fires geometrychange and updates boundingRect when the software keyboard is shown and hidden.
+Tests that navigator.virtualKeyboard fires geometrychange and updates boundingRect when the software keyboard is shown and hidden while it overlays the content.
 
 On success, you will see a series of "PASS" messages, followed by "TEST COMPLETE".
 
