@@ -27,6 +27,7 @@
 #include "NavigatorVirtualKeyboard.h"
 
 #include "Document.h"
+#include "LocalDOMWindow.h"
 #include "Navigator.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -39,9 +40,14 @@ Ref<VirtualKeyboard> NavigatorVirtualKeyboard::virtualKeyboard(Navigator& naviga
     return NavigatorVirtualKeyboard::from(navigator).virtualKeyboard();
 }
 
-RefPtr<VirtualKeyboard> NavigatorVirtualKeyboard::virtualKeyboardIfExists(Navigator& navigator)
+RefPtr<VirtualKeyboard> NavigatorVirtualKeyboard::virtualKeyboardIfExists(const Document& document)
 {
-    auto* supplement = downcast<NavigatorVirtualKeyboard>(Supplement<Navigator>::from(&navigator, supplementName()));
+    RefPtr window = document.window();
+    RefPtr navigator = window ? window->optionalNavigator() : nullptr;
+    if (!navigator)
+        return nullptr;
+
+    auto* supplement = downcast<NavigatorVirtualKeyboard>(Supplement<Navigator>::from(navigator.get(), supplementName()));
     return supplement ? supplement->m_virtualKeyboard : nullptr;
 }
 

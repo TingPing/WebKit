@@ -4833,32 +4833,24 @@ void Page::setVirtualKeyboardBoundingRect(const FloatRect& rect)
 void Page::virtualKeyboardGeometryInMainDocumentMayHaveChanged()
 {
     // The virtual keyboard geometry is only exposed to the top-level document.
-    RefPtr localMainFrame = this->localMainFrame();
-    RefPtr document = localMainFrame ? localMainFrame->document() : nullptr;
+    RefPtr document = localTopDocument();
     if (!document)
         return;
 
     document->styleScope().environmentVariables().didChangeVirtualKeyboardGeometry();
 
-    RefPtr window = document->window();
-    RefPtr navigator = window ? window->optionalNavigator() : nullptr;
-    if (!navigator)
-        return;
-
-    if (RefPtr virtualKeyboard = NavigatorVirtualKeyboard::virtualKeyboardIfExists(*navigator))
+    if (RefPtr virtualKeyboard = NavigatorVirtualKeyboard::virtualKeyboardIfExists(*document))
         virtualKeyboard->boundingRectChanged();
 }
 
 bool Page::virtualKeyboardOverlaysContent() const
 {
-    RefPtr localMainFrame = this->localMainFrame();
-    RefPtr document = localMainFrame ? localMainFrame->document() : nullptr;
-    RefPtr window = document ? document->window() : nullptr;
-    RefPtr navigator = window ? window->optionalNavigator() : nullptr;
-    if (!navigator)
+    // Called for every main frame commit, so avoid the lookup when the API is disabled.
+    if (!settings().virtualKeyboardAPIEnabled())
         return false;
 
-    RefPtr virtualKeyboard = NavigatorVirtualKeyboard::virtualKeyboardIfExists(*navigator);
+    RefPtr document = localTopDocument();
+    RefPtr virtualKeyboard = document ? NavigatorVirtualKeyboard::virtualKeyboardIfExists(*document) : nullptr;
     return virtualKeyboard && virtualKeyboard->overlaysContent();
 }
 

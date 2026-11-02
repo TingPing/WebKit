@@ -181,7 +181,10 @@ void EnvironmentVariables::buildValues()
     updateSafeAreaInsetVariables();
     updateFullscreenVariables();
     updateViewportSegmentVariables();
-    updateVirtualKeyboardInsetVariables();
+
+    Ref document = m_document.get();
+    if (document->settings().virtualKeyboardAPIEnabled())
+        updateVirtualKeyboardInsetVariables(VirtualKeyboard::boundingRectForDocument(document));
 }
 
 static Ref<CSSVariableData> variableDataForPositivePixelLength(float lengthInPx)
@@ -305,14 +308,10 @@ void EnvironmentVariables::updateViewportSegmentVariables()
 }
 
 // https://w3c.github.io/virtual-keyboard/#css-env-variables
-void EnvironmentVariables::updateVirtualKeyboardInsetVariables()
+void EnvironmentVariables::updateVirtualKeyboardInsetVariables(const FloatRect& rect)
 {
-    Ref document = m_document.get();
-    if (!document->settings().virtualKeyboardAPIEnabled())
-        return;
-
     // Like other engines, the insets are the edges of the keyboard's bounding rect, measured from the top left of the viewport.
-    auto rect = VirtualKeyboard::boundingRectForDocument(document);
+    m_virtualKeyboardInsetRect = rect;
     setValueForVariable(UADefinedVariable::KeyboardInsetTop, variableDataForPositivePixelLength(rect.y()));
     setValueForVariable(UADefinedVariable::KeyboardInsetRight, variableDataForPositivePixelLength(rect.maxX()));
     setValueForVariable(UADefinedVariable::KeyboardInsetBottom, variableDataForPositivePixelLength(rect.maxY()));
@@ -323,8 +322,21 @@ void EnvironmentVariables::updateVirtualKeyboardInsetVariables()
 
 void EnvironmentVariables::didChangeVirtualKeyboardGeometry()
 {
-    updateVirtualKeyboardInsetVariables();
-    protect(m_document)->invalidateMatchedPropertiesCacheAndForceStyleRecalc();
+    // The values are built lazily, so until they are, no style depends on them.
+    if (!m_values)
+        return;
+
+    // Avoid a full style recalc when the insets did not change, for instance while the keyboard does not overlay content.
+    Ref document = m_document.get();
+    if (!document->settings().virtualKeyboardAPIEnabled())
+        return;
+
+    auto rect = VirtualKeyboard::boundingRectForDocument(document);
+    if (rect == m_virtualKeyboardInsetRect)
+        return;
+
+    updateVirtualKeyboardInsetVariables(rect);
+    document->invalidateMatchedPropertiesCacheAndForceStyleRecalc();
 }
 
 void EnvironmentVariables::didChangeViewportSegments()

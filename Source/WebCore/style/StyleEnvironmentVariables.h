@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "FloatRect.h"
 #include <wtf/HashMap.h>
 #include <wtf/Ref.h>
 #include <wtf/RefPtr.h>
@@ -101,11 +102,14 @@ private:
     void updateSafeAreaInsetVariables();
     void updateFullscreenVariables();
     void updateViewportSegmentVariables();
-    void updateVirtualKeyboardInsetVariables();
+    void updateVirtualKeyboardInsetVariables(const FloatRect&);
 
     std::optional<Values> m_values;
 
     LinkParameterValues m_linkParameterValues;
+
+    // The virtual keyboard rect that the keyboard-inset-* values in m_values were computed from.
+    FloatRect m_virtualKeyboardInsetRect;
 
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
 };

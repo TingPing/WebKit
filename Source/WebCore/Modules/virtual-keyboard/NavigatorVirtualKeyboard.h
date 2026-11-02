@@ -30,6 +30,7 @@
 
 namespace WebCore {
 
+class Document;
 class Navigator;
 
 class NavigatorVirtualKeyboard final : public Supplement<Navigator> {
@@ -41,10 +42,11 @@ public:
     }
 
     static Ref<VirtualKeyboard> virtualKeyboard(Navigator&);
-    static RefPtr<VirtualKeyboard> virtualKeyboardIfExists(Navigator&);
-    Ref<VirtualKeyboard> virtualKeyboard();
+    // The document's navigator.virtualKeyboard, if script has accessed it.
+    static RefPtr<VirtualKeyboard> virtualKeyboardIfExists(const Document&);
 
 private:
+    Ref<VirtualKeyboard> virtualKeyboard();
     static NavigatorVirtualKeyboard& from(Navigator&);
     static ASCIILiteral supplementName() { return "NavigatorVirtualKeyboard"_s; }
     bool isNavigatorVirtualKeyboard() const final { return true; }

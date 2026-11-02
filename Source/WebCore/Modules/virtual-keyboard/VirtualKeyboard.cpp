@@ -83,23 +83,13 @@ RefPtr<Document> VirtualKeyboard::document() const
     return navigator ? navigator->document() : nullptr;
 }
 
-static RefPtr<VirtualKeyboard> virtualKeyboardIfExists(const Document& document)
-{
-    RefPtr window = document.window();
-    RefPtr navigator = window ? window->optionalNavigator() : nullptr;
-    return navigator ? NavigatorVirtualKeyboard::virtualKeyboardIfExists(*navigator) : nullptr;
-}
-
 // Like in Chromium, the keyboard geometry is only exposed while the keyboard overlays the content, either because the
 // page set navigator.virtualKeyboard.overlaysContent or because of interactive-widget=overlays-content. Otherwise the
 // UA already resizes the viewport to keep content out from under the keyboard.
-static bool virtualKeyboardOverlaysContent(const Document& topDocument)
+static bool virtualKeyboardOverlaysContent(const Document& topDocument, const Page& page)
 {
-    if (topDocument.viewportArguments().interactiveWidgetValue == InteractiveWidgetValue::OverlaysContent)
-        return true;
-
-    RefPtr virtualKeyboard = virtualKeyboardIfExists(topDocument);
-    return virtualKeyboard && virtualKeyboard->overlaysContent();
+    return topDocument.viewportArguments().interactiveWidgetValue == InteractiveWidgetValue::OverlaysContent
+        || page.virtualKeyboardOverlaysContent();
 }
 
 FloatRect VirtualKeyboard::currentBoundingRect() const
@@ -116,7 +106,7 @@ FloatRect VirtualKeyboard::boundingRectForDocument(const Document& document)
         return { };
 
     RefPtr page = frame->page();
-    if (!page || !virtualKeyboardOverlaysContent(document))
+    if (!page || !virtualKeyboardOverlaysContent(document, *page))
         return { };
 
     // The page reports the geometry in view coordinates. Like other UA-provided viewport
