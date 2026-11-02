@@ -37,6 +37,7 @@
 #include "LocalFrame.h"
 #include "Navigator.h"
 #include "Page.h"
+#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -134,8 +135,25 @@ Ref<DOMRect> VirtualKeyboard::boundingRect() const
 // https://w3c.github.io/virtual-keyboard/#dom-virtualkeyboard-overlayscontent
 void VirtualKeyboard::setOverlaysContent(bool overlaysContent)
 {
-    // FIXME: Only allow this in a top-level browsing context, and stop resizing the viewports when set.
+    RefPtr document = this->document();
+    RefPtr frame = document ? document->frame() : nullptr;
+    if (!frame)
+        return;
+
+    // https://w3c.github.io/virtual-keyboard/#security-and-privacy: overlaysContent may only be set in a top-level browsing context.
+    if (!frame->isMainFrame()) {
+        document->addConsoleMessage(MessageSource::JS, MessageLevel::Warning, "Setting navigator.virtualKeyboard.overlaysContent is only supported in the top-level browsing context."_s);
+        return;
+    }
+
+    if (m_overlaysContent == overlaysContent)
+        return;
+
     m_overlaysContent = overlaysContent;
+
+    // When the keyboard overlays content, the viewports are not resized; the UI process learns about it with the next rendering update.
+    if (RefPtr page = frame->page())
+        page->scheduleRenderingUpdate({ });
 }
 
 } // namespace WebCore

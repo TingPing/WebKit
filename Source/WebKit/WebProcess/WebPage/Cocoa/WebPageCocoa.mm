@@ -2756,6 +2756,9 @@ void WebPage::willCommitMainFrameData(MainFrameData& data, const TransactionID& 
     data.maximumScaleFactor = m_viewportConfiguration.maximumScale();
     data.initialScaleFactor = m_viewportConfiguration.initialScale();
     data.viewportMetaTagInteractiveWidget = m_viewportConfiguration.viewportArguments().interactiveWidgetValue;
+    // navigator.virtualKeyboard.overlaysContent has the same effect as interactive-widget=overlays-content.
+    if (RefPtr page = corePage(); page && page->virtualKeyboardOverlaysContent())
+        data.viewportMetaTagInteractiveWidget = WebCore::InteractiveWidgetValue::OverlaysContent;
     data.viewportMetaTagWidth = m_viewportConfiguration.viewportArguments().width;
     data.viewportMetaTagWidthWasExplicit = m_viewportConfiguration.viewportArguments().widthWasExplicit;
     data.viewportMetaTagCameFromImageDocument = m_viewportConfiguration.viewportArguments().type == ViewportArguments::Type::ImageDocument;

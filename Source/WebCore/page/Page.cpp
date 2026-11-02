@@ -4845,6 +4845,19 @@ void Page::setVirtualKeyboardBoundingRect(const FloatRect& rect)
         virtualKeyboard->boundingRectChanged();
 }
 
+bool Page::virtualKeyboardOverlaysContent() const
+{
+    RefPtr localMainFrame = this->localMainFrame();
+    RefPtr document = localMainFrame ? localMainFrame->document() : nullptr;
+    RefPtr window = document ? document->window() : nullptr;
+    RefPtr navigator = window ? window->optionalNavigator() : nullptr;
+    if (!navigator)
+        return false;
+
+    RefPtr virtualKeyboard = NavigatorVirtualKeyboard::virtualKeyboardIfExists(*navigator);
+    return virtualKeyboard && virtualKeyboard->overlaysContent();
+}
+
 void Page::useSystemAppearanceChanged()
 {
     appearanceDidChange();

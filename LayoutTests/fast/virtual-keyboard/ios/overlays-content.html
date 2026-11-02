@@ -1,0 +1,59 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+</head>
+<body>
+<input id="input">
+<iframe id="frame" srcdoc="<!DOCTYPE html><body></body>"></iframe>
+<script>
+jsTestIsAsync = true;
+
+description("Tests that setting navigator.virtualKeyboard.overlaysContent in the top-level document stops the software keyboard from resizing the visual viewport, and that it cannot be set in a subframe.");
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+addEventListener("load", async () => {
+    const input = document.getElementById("input");
+    frameVirtualKeyboard = document.getElementById("frame").contentWindow.navigator.virtualKeyboard;
+
+    debug("Setting overlaysContent");
+    shouldBeFalse("navigator.virtualKeyboard.overlaysContent");
+    navigator.virtualKeyboard.overlaysContent = true;
+    shouldBeTrue("navigator.virtualKeyboard.overlaysContent");
+    frameVirtualKeyboard.overlaysContent = true;
+    shouldBeFalse("frameVirtualKeyboard.overlaysContent");
+    await UIHelper.ensurePresentationUpdate();
+
+    initialVisualViewportHeight = visualViewport.height;
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    debug("");
+    debug("Showing the keyboard with overlaysContent = true");
+    const geometryChange = nextGeometryChange();
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    await geometryChange;
+    await UIHelper.ensurePresentationUpdate();
+    shouldBeTrue("navigator.virtualKeyboard.boundingRect.height > 0");
+    shouldBe("frameVirtualKeyboard.boundingRect.height", "0");
+    shouldBe("visualViewport.height", "initialVisualViewportHeight");
+
+    debug("");
+    debug("Setting overlaysContent = false while the keyboard is shown");
+    const resize = new Promise(resolve => visualViewport.addEventListener("resize", resolve, { once: true }));
+    navigator.virtualKeyboard.overlaysContent = false;
+    await resize;
+    shouldBeTrue("visualViewport.height < initialVisualViewportHeight");
+
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    finishJSTest();
+});
+</script>
+</body>
+</html>

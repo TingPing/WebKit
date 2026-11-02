@@ -738,6 +738,8 @@ public:
     // The part of the main frame's viewport covered by the virtual keyboard, in view coordinates.
     const FloatRect& virtualKeyboardBoundingRect() const LIFETIME_BOUND { return m_virtualKeyboardBoundingRect; }
     WEBCORE_EXPORT void setVirtualKeyboardBoundingRect(const FloatRect&);
+    // Whether the top-level document set navigator.virtualKeyboard.overlaysContent.
+    WEBCORE_EXPORT bool virtualKeyboardOverlaysContent() const;
 
 #if PLATFORM(IOS_FAMILY)
     bool enclosedInScrollableAncestorView() const { return m_enclosedInScrollableAncestorView; }
