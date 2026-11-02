@@ -1,0 +1,35 @@
+Tests that the keyboard-inset-* CSS environment variables reflect navigator.virtualKeyboard.boundingRect.
+
+On success, you will see a series of "PASS" messages, followed by "TEST COMPLETE".
+
+
+Without a keyboard, the insets are 0px rather than the fallback value
+PASS style.top is rect.top + 'px'
+PASS style.right is rect.right + 'px'
+PASS style.bottom is rect.bottom + 'px'
+PASS style.left is rect.left + 'px'
+PASS style.width is rect.width + 'px'
+PASS style.height is rect.height + 'px'
+PASS style.height is "0px"
+
+Showing the keyboard
+PASS style.top is rect.top + 'px'
+PASS style.right is rect.right + 'px'
+PASS style.bottom is rect.bottom + 'px'
+PASS style.left is rect.left + 'px'
+PASS style.width is rect.width + 'px'
+PASS style.height is rect.height + 'px'
+PASS parseFloat(style.height) > 0 is true
+
+Hiding the keyboard
+PASS style.top is rect.top + 'px'
+PASS style.right is rect.right + 'px'
+PASS style.bottom is rect.bottom + 'px'
+PASS style.left is rect.left + 'px'
+PASS style.width is rect.width + 'px'
+PASS style.height is rect.height + 'px'
+PASS style.height is "0px"
+PASS successfullyParsed is true
+
+TEST COMPLETE
+

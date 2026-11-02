@@ -1,0 +1,74 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ useFlexibleViewport=true VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../resources/js-test.js"></script>
+<script src="../../../resources/ui-helper.js"></script>
+<style>
+#target {
+    position: absolute;
+    top: env(keyboard-inset-top, -1px);
+    right: env(keyboard-inset-right, -1px);
+    bottom: env(keyboard-inset-bottom, -1px);
+    left: env(keyboard-inset-left, -1px);
+    width: env(keyboard-inset-width, -1px);
+    height: env(keyboard-inset-height, -1px);
+}
+</style>
+</head>
+<body>
+<input id="input">
+<div id="target"></div>
+<script>
+jsTestIsAsync = true;
+
+description("Tests that the keyboard-inset-* CSS environment variables reflect navigator.virtualKeyboard.boundingRect.");
+
+function nextGeometryChange()
+{
+    return new Promise(resolve => navigator.virtualKeyboard.addEventListener("geometrychange", resolve, { once: true }));
+}
+
+function checkInsets()
+{
+    style = getComputedStyle(document.getElementById("target"));
+    rect = navigator.virtualKeyboard.boundingRect;
+    shouldBe("style.top", "rect.top + 'px'");
+    shouldBe("style.right", "rect.right + 'px'");
+    shouldBe("style.bottom", "rect.bottom + 'px'");
+    shouldBe("style.left", "rect.left + 'px'");
+    shouldBe("style.width", "rect.width + 'px'");
+    shouldBe("style.height", "rect.height + 'px'");
+}
+
+addEventListener("load", async () => {
+    const input = document.getElementById("input");
+
+    debug("Without a keyboard, the insets are 0px rather than the fallback value");
+    checkInsets();
+    shouldBeEqualToString("style.height", "0px");
+
+    await UIHelper.setHardwareKeyboardAttached(false);
+
+    debug("");
+    debug("Showing the keyboard");
+    let geometryChange = nextGeometryChange();
+    await UIHelper.activateElementAndWaitForInputSession(input);
+    await geometryChange;
+    checkInsets();
+    shouldBeTrue("parseFloat(style.height) > 0");
+
+    debug("");
+    debug("Hiding the keyboard");
+    geometryChange = nextGeometryChange();
+    input.blur();
+    await UIHelper.waitForKeyboardToHide();
+    await geometryChange;
+    checkInsets();
+    shouldBeEqualToString("style.height", "0px");
+
+    finishJSTest();
+});
+</script>
+</body>
+</html>

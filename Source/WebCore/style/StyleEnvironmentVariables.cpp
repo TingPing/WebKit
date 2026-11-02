@@ -37,6 +37,7 @@
 #include "StyleDocumentScope.h"
 #include "StyleLinkParameters.h"
 #include "StyleScope.h"
+#include "VirtualKeyboard.h"
 #include "ViewportSegments.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -98,6 +99,12 @@ const AtomString& EnvironmentVariables::nameForVariable(UADefinedVariable variab
     static MainThreadNeverDestroyed<const AtomString> fullscreenInsetBottomName("fullscreen-inset-bottom"_s);
     static MainThreadNeverDestroyed<const AtomString> fullscreenInsetRightName("fullscreen-inset-right"_s);
     static MainThreadNeverDestroyed<const AtomString> fullscreenAutoHideDurationName("fullscreen-auto-hide-duration"_s);
+    static MainThreadNeverDestroyed<const AtomString> keyboardInsetTopName("keyboard-inset-top"_s);
+    static MainThreadNeverDestroyed<const AtomString> keyboardInsetRightName("keyboard-inset-right"_s);
+    static MainThreadNeverDestroyed<const AtomString> keyboardInsetBottomName("keyboard-inset-bottom"_s);
+    static MainThreadNeverDestroyed<const AtomString> keyboardInsetLeftName("keyboard-inset-left"_s);
+    static MainThreadNeverDestroyed<const AtomString> keyboardInsetWidthName("keyboard-inset-width"_s);
+    static MainThreadNeverDestroyed<const AtomString> keyboardInsetHeightName("keyboard-inset-height"_s);
 
     switch (variable) {
     case UADefinedVariable::SafeAreaInsetTop:
@@ -118,6 +125,18 @@ const AtomString& EnvironmentVariables::nameForVariable(UADefinedVariable variab
         return fullscreenInsetRightName;
     case UADefinedVariable::FullscreenAutoHideDuration:
         return fullscreenAutoHideDurationName;
+    case UADefinedVariable::KeyboardInsetTop:
+        return keyboardInsetTopName;
+    case UADefinedVariable::KeyboardInsetRight:
+        return keyboardInsetRightName;
+    case UADefinedVariable::KeyboardInsetBottom:
+        return keyboardInsetBottomName;
+    case UADefinedVariable::KeyboardInsetLeft:
+        return keyboardInsetLeftName;
+    case UADefinedVariable::KeyboardInsetWidth:
+        return keyboardInsetWidthName;
+    case UADefinedVariable::KeyboardInsetHeight:
+        return keyboardInsetHeightName;
     }
 
     return nullAtom();
@@ -162,6 +181,7 @@ void EnvironmentVariables::buildValues()
     updateSafeAreaInsetVariables();
     updateFullscreenVariables();
     updateViewportSegmentVariables();
+    updateVirtualKeyboardInsetVariables();
 }
 
 static Ref<CSSVariableData> variableDataForPositivePixelLength(float lengthInPx)
@@ -282,6 +302,29 @@ void EnvironmentVariables::updateViewportSegmentVariables()
         }
         m_values->set(WTF::move(name), WTF::move(variable));
     }
+}
+
+// https://w3c.github.io/virtual-keyboard/#css-env-variables
+void EnvironmentVariables::updateVirtualKeyboardInsetVariables()
+{
+    Ref document = m_document.get();
+    if (!document->settings().virtualKeyboardAPIEnabled())
+        return;
+
+    // Like other engines, the insets are the edges of the keyboard's bounding rect, measured from the top left of the viewport.
+    auto rect = VirtualKeyboard::boundingRectForDocument(document);
+    setValueForVariable(UADefinedVariable::KeyboardInsetTop, variableDataForPositivePixelLength(rect.y()));
+    setValueForVariable(UADefinedVariable::KeyboardInsetRight, variableDataForPositivePixelLength(rect.maxX()));
+    setValueForVariable(UADefinedVariable::KeyboardInsetBottom, variableDataForPositivePixelLength(rect.maxY()));
+    setValueForVariable(UADefinedVariable::KeyboardInsetLeft, variableDataForPositivePixelLength(rect.x()));
+    setValueForVariable(UADefinedVariable::KeyboardInsetWidth, variableDataForPositivePixelLength(rect.width()));
+    setValueForVariable(UADefinedVariable::KeyboardInsetHeight, variableDataForPositivePixelLength(rect.height()));
+}
+
+void EnvironmentVariables::didChangeVirtualKeyboardGeometry()
+{
+    updateVirtualKeyboardInsetVariables();
+    protect(m_document)->invalidateMatchedPropertiesCacheAndForceStyleRecalc();
 }
 
 void EnvironmentVariables::didChangeViewportSegments()

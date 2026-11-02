@@ -81,11 +81,15 @@ RefPtr<Document> VirtualKeyboard::document() const
     return navigator ? navigator->document() : nullptr;
 }
 
-// The intersection of the virtual keyboard and the document's viewport, in client coordinates.
 FloatRect VirtualKeyboard::currentBoundingRect() const
 {
     RefPtr document = this->document();
-    RefPtr frame = document ? document->frame() : nullptr;
+    return document ? boundingRectForDocument(*document) : FloatRect { };
+}
+
+FloatRect VirtualKeyboard::boundingRectForDocument(const Document& document)
+{
+    RefPtr frame = document.frame();
     // Only the top-level document is informed of the virtual keyboard geometry.
     if (!frame || !frame->isMainFrame())
         return { };

@@ -57,6 +57,12 @@ enum class UADefinedVariable {
     FullscreenInsetBottom,
     FullscreenInsetLeft,
     FullscreenAutoHideDuration,
+    KeyboardInsetTop,
+    KeyboardInsetRight,
+    KeyboardInsetBottom,
+    KeyboardInsetLeft,
+    KeyboardInsetWidth,
+    KeyboardInsetHeight,
 };
 
 class EnvironmentVariables {
@@ -70,6 +76,7 @@ public:
     void didChangeFullscreenInsets();
     void setFullscreenAutoHideDuration(Seconds);
     void didChangeViewportSegments();
+    void didChangeVirtualKeyboardGeometry();
 
     void setLinkParameters(const LinkParameters&);
 
@@ -94,6 +101,7 @@ private:
     void updateSafeAreaInsetVariables();
     void updateFullscreenVariables();
     void updateViewportSegmentVariables();
+    void updateVirtualKeyboardInsetVariables();
 
     std::optional<Values> m_values;
 

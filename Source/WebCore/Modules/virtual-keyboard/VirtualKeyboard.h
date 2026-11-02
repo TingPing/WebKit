@@ -57,6 +57,9 @@ public:
     // Called when the page's virtual keyboard geometry changes.
     void boundingRectChanged();
 
+    // The intersection of the virtual keyboard and the document's viewport, in client coordinates.
+    static FloatRect boundingRectForDocument(const Document&);
+
 private:
     explicit VirtualKeyboard(Navigator&);
 
