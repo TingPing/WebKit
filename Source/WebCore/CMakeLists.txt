@@ -73,6 +73,7 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/Modules/streams"
     "${WEBCORE_DIR}/Modules/system-preview"
     "${WEBCORE_DIR}/Modules/url-pattern"
+    "${WEBCORE_DIR}/Modules/virtual-keyboard"
     "${WEBCORE_DIR}/Modules/web-locks"
     "${WEBCORE_DIR}/Modules/webaudio"
     "${WEBCORE_DIR}/Modules/webauthn"
@@ -341,6 +342,7 @@ set(WebCore_IDL_INCLUDES
     Modules/speech
     Modules/storage
     Modules/streams
+    Modules/virtual-keyboard
     Modules/web-locks
     Modules/webaudio
     Modules/webdatabase
@@ -757,6 +759,9 @@ set(WebCore_NON_SVG_IDL_FILES
     Modules/url-pattern/URLPatternInit.idl
     Modules/url-pattern/URLPatternOptions.idl
     Modules/url-pattern/URLPatternResult.idl
+
+    Modules/virtual-keyboard/Navigator+VirtualKeyboard.idl
+    Modules/virtual-keyboard/VirtualKeyboard.idl
 
     Modules/web-locks/WebLock.idl
     Modules/web-locks/WebLockGrantedCallback.idl

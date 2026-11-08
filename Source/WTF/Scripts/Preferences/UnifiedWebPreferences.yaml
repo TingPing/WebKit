@@ -7336,6 +7336,14 @@ ViewportSegmentsAPIEnabled:
   humanReadableDescription: "Enable the Viewport Segments API"
   defaultValue: false
 
+VirtualKeyboardAPIEnabled:
+  type: bool
+  status: testable
+  category: dom
+  humanReadableName: "Virtual Keyboard API"
+  humanReadableDescription: "Enable the Virtual Keyboard API"
+  defaultValue: false
+
 VisibleDebugOverlayRegions:
   type: uint32_t
   status: embedder

@@ -1,0 +1,21 @@
+<!DOCTYPE html> <!-- webkit-test-runner [ VirtualKeyboardAPIEnabled=true ] -->
+<html>
+<body>
+<script src="../../resources/js-test.js"></script>
+<script>
+description("Tests that the navigator.virtualKeyboard wrapper is kept alive by the navigator, so custom properties set on it survive garbage collection.");
+
+(() => {
+    navigator.virtualKeyboard.customProperty = "value";
+})();
+
+for (let i = 0; i < 10; ++i) {
+    for (let j = 0; j < 1000; ++j)
+        new Array(100);
+    gc();
+}
+
+shouldBeEqualToString("navigator.virtualKeyboard.customProperty", "value");
+</script>
+</body>
+</html>

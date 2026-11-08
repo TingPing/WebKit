@@ -72,6 +72,7 @@ TextTrackCue conditional=VIDEO
 TextTrackCueGeneric conditional=VIDEO
 TextTrackList conditional=VIDEO
 VideoTrackList conditional=VIDEO
+VirtualKeyboard
 VisualViewport
 WakeLockSentinel
 WebAnimation

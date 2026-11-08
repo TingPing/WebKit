@@ -436,6 +436,8 @@ Modules/url-pattern/URLPatternConstructorStringParser.cpp
 Modules/url-pattern/URLPatternParser.cpp
 Modules/url-pattern/URLPatternPartListMatcher.cpp
 Modules/url-pattern/URLPatternTokenizer.cpp
+Modules/virtual-keyboard/NavigatorVirtualKeyboard.cpp
+Modules/virtual-keyboard/VirtualKeyboard.cpp
 Modules/web-locks/WebLock.cpp
 Modules/web-locks/WebLockManager.cpp
 Modules/web-locks/WebLockRegistry.cpp
@@ -5379,6 +5381,7 @@ JSViewTransitionTypeSet.cpp
 JSViewTransitionUpdateCallback.cpp
 JSVisibilityState.cpp
 JSVisitorCallback.cpp
+JSVirtualKeyboard.cpp
 JSVisualViewport.cpp
 JSViewport.cpp
 JSVoidCallback.cpp

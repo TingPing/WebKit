@@ -1,0 +1,35 @@
+
+PASS idl_test setup
+PASS idl_test validation
+PASS Partial interface Navigator: original interface defined
+PASS Partial interface Navigator: member names are unique
+PASS Partial interface Navigator[2]: member names are unique
+PASS Partial interface mixin NavigatorID: member names are unique
+PASS Navigator includes NavigatorID: member names are unique
+PASS Navigator includes NavigatorLanguage: member names are unique
+PASS Navigator includes NavigatorOnLine: member names are unique
+PASS Navigator includes NavigatorContentUtils: member names are unique
+PASS Navigator includes NavigatorCookies: member names are unique
+PASS Navigator includes NavigatorPlugins: member names are unique
+PASS Navigator includes NavigatorConcurrentHardware: member names are unique
+PASS VirtualKeyboard interface: existence and properties of interface object
+PASS VirtualKeyboard interface object length
+PASS VirtualKeyboard interface object name
+PASS VirtualKeyboard interface: existence and properties of interface prototype object
+PASS VirtualKeyboard interface: existence and properties of interface prototype object's "constructor" property
+PASS VirtualKeyboard interface: existence and properties of interface prototype object's @@unscopables property
+FAIL VirtualKeyboard interface: operation show() assert_own_property: interface prototype object missing non-static operation expected property "show" missing
+FAIL VirtualKeyboard interface: operation hide() assert_own_property: interface prototype object missing non-static operation expected property "hide" missing
+PASS VirtualKeyboard interface: attribute boundingRect
+PASS VirtualKeyboard interface: attribute overlaysContent
+PASS VirtualKeyboard interface: attribute ongeometrychange
+PASS VirtualKeyboard must be primary interface of navigator.virtualKeyboard
+PASS Stringification of navigator.virtualKeyboard
+FAIL VirtualKeyboard interface: navigator.virtualKeyboard must inherit property "show()" with the proper type assert_inherits: property "show" not found in prototype chain
+FAIL VirtualKeyboard interface: navigator.virtualKeyboard must inherit property "hide()" with the proper type assert_inherits: property "hide" not found in prototype chain
+PASS VirtualKeyboard interface: navigator.virtualKeyboard must inherit property "boundingRect" with the proper type
+PASS VirtualKeyboard interface: navigator.virtualKeyboard must inherit property "overlaysContent" with the proper type
+PASS VirtualKeyboard interface: navigator.virtualKeyboard must inherit property "ongeometrychange" with the proper type
+PASS Navigator interface: attribute virtualKeyboard
+PASS Navigator interface: navigator must inherit property "virtualKeyboard" with the proper type
+

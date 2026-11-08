@@ -350,7 +350,7 @@
     "web-platform-tests/user-timing": "import",
     "web-platform-tests/vibration": "skip",
     "web-platform-tests/video-rvfc": "import",
-    "web-platform-tests/virtual-keyboard": "skip",
+    "web-platform-tests/virtual-keyboard": "import",
     "web-platform-tests/visual-viewport": "import",
     "web-platform-tests/wai-aria": "import",
     "web-platform-tests/wasm": "import",

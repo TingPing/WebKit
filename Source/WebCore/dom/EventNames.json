@@ -115,6 +115,7 @@
     "gamepadconnected": { "categories": ["Gamepad"] },
     "gamepaddisconnected": { "categories": ["Gamepad"] },
     "gatheringstatechange": { },
+    "geometrychange": { },
     "gesturechange": { "categories": ["Gesture"] },
     "gestureend": { "categories": ["Gesture"] },
     "gesturescrollend": { },

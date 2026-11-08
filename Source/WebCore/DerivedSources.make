@@ -685,6 +685,8 @@ JS_BINDING_IDLS := \
     $(WebCore)/Modules/url-pattern/URLPatternInit.idl \
     $(WebCore)/Modules/url-pattern/URLPatternOptions.idl \
     $(WebCore)/Modules/url-pattern/URLPatternResult.idl \
+    $(WebCore)/Modules/virtual-keyboard/Navigator+VirtualKeyboard.idl \
+    $(WebCore)/Modules/virtual-keyboard/VirtualKeyboard.idl \
     $(WebCore)/Modules/web-locks/NavigatorLocks.idl \
     $(WebCore)/Modules/web-locks/WebLock.idl \
     $(WebCore)/Modules/web-locks/WebLockGrantedCallback.idl \

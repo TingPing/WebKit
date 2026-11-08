@@ -484,6 +484,7 @@ namespace WebCore {
     macro(ViewTransition) \
     macro(ViewTransitionTypeSet) \
     macro(Viewport) \
+    macro(VirtualKeyboard) \
     macro(VisualViewport) \
     macro(WGSLLanguageFeatures) \
     macro(WakeLock) \

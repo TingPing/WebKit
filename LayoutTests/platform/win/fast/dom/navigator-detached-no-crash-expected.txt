@@ -32,6 +32,7 @@ navigator.userActivation is OK
 navigator.userAgent is OK
 navigator.vendor is OK
 navigator.vendorSub is OK
+navigator.virtualKeyboard is OK
 navigator.wakeLock is OK
 navigator.webdriver is OK
 navigator.appCodeName is OK
@@ -66,6 +67,7 @@ navigator.userActivation is OK
 navigator.userAgent is OK
 navigator.vendor is OK
 navigator.vendorSub is OK
+navigator.virtualKeyboard is OK
 navigator.wakeLock is OK
 navigator.webdriver is OK
 

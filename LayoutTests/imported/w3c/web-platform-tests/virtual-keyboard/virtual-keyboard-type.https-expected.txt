@@ -1,0 +1,12 @@
+VirtualKeyboard: navigator.virtualKeyboard type
+
+Test Description: This test checks that navigator.virtualKeyboard is an object of type VirtualKeyboard.
+
+navigator.virtualKeyboard is of type: object.
+
+
+PASS navigator.virtualKeyboard is an object
+PASS navigator.virtualKeyboard has type `VirtualKeyboard`
+FAIL navigator.virtualKeyboard.show instanceof Function assert_true: expected true got false
+FAIL navigator.virtualKeyboard.hide instanceof Function assert_true: expected true got false
+

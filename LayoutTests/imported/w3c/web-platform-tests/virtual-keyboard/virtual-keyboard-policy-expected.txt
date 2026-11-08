@@ -1,0 +1,8 @@
+
+PASS Validating virtualKeyboardPolicy auto and changed to manual
+PASS Validating virtualKeyboardPolicy manual and changed to auto
+FAIL Validating virtualKeyboardPolicy for non contenteditable element assert_equals: expected (string) "" but got (undefined) undefined
+FAIL Validating virtualKeyboardPolicy access assert_equals: expected (string) "" but got (undefined) undefined
+FAIL Validating virtualKeyboardPolicy with case-insensitive value in div4 assert_equals: expected (string) "manual" but got (undefined) undefined
+FAIL Validating virtualkeyboardpolicy values in div5 assert_equals: expected (string) "" but got (undefined) undefined
+

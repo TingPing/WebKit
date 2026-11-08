@@ -946,6 +946,8 @@ $(PROJECT_DIR)/Modules/url-pattern/URLPattern.idl
 $(PROJECT_DIR)/Modules/url-pattern/URLPatternInit.idl
 $(PROJECT_DIR)/Modules/url-pattern/URLPatternOptions.idl
 $(PROJECT_DIR)/Modules/url-pattern/URLPatternResult.idl
+$(PROJECT_DIR)/Modules/virtual-keyboard/Navigator+VirtualKeyboard.idl
+$(PROJECT_DIR)/Modules/virtual-keyboard/VirtualKeyboard.idl
 $(PROJECT_DIR)/Modules/web-locks/NavigatorLocks.idl
 $(PROJECT_DIR)/Modules/web-locks/WebLock.idl
 $(PROJECT_DIR)/Modules/web-locks/WebLockGrantedCallback.idl
