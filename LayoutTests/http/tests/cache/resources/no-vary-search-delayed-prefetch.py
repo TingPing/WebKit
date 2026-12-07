@@ -12,15 +12,19 @@ delay = float(query.get('delay', ['0'])[0])
 # A navigation that joined the prefetch shows the purpose of the prefetch request, since it was never sent itself.
 purpose = os.environ.get('HTTP_SEC_PURPOSE') or os.environ.get('HTTP_PURPOSE') or 'none'
 
+# Only a prefetch may be cached. Tests share URLs, and the memory cache outlives a test, so a cached
+# navigation response would be served to a later test that expects to join a prefetch.
+cacheControl = 'max-age=60' if purpose != 'none' else 'no-store'
+
 # Hold the response so the prefetch is still in flight, and its headers unknown, when the page navigates.
 time.sleep(delay)
 
 if 'redir' in query:
     # Redirect without a No-Vary-Search header, to show a redirected prefetch is checked against the first response.
-    sys.stdout.write('Status: 302 Found\r\nLocation: /cache/resources/no-vary-search-delayed-prefetch.py?final=1\r\nCache-Control: max-age=60\r\n\r\n')
+    sys.stdout.write('Status: 302 Found\r\nLocation: /cache/resources/no-vary-search-delayed-prefetch.py?final=1\r\nCache-Control: {}\r\n\r\n'.format(cacheControl))
     sys.exit(0)
 
-sys.stdout.write('Content-Type: text/html\r\nCache-Control: max-age=60\r\n')
+sys.stdout.write('Content-Type: text/html\r\nCache-Control: {}\r\n'.format(cacheControl))
 if noVarySearch:
     sys.stdout.write('No-Vary-Search: {}\r\n'.format(noVarySearch))
 sys.stdout.write('\r\n')
